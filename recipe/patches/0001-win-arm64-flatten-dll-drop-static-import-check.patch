@@ -1,0 +1,27 @@
+diff --git a/lib/cmake/libmathdx/libmathdxTargets-release.cmake b/lib/cmake/libmathdx/libmathdxTargets-release.cmake
+index 10390d2..a5e00b9 100644
+--- a/lib/cmake/libmathdx/libmathdxTargets-release.cmake
++++ b/lib/cmake/libmathdx/libmathdxTargets-release.cmake
+@@ -9,11 +9,11 @@ set(CMAKE_IMPORT_FILE_VERSION 1)
+ set_property(TARGET libmathdx::libmathdx APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+ set_target_properties(libmathdx::libmathdx PROPERTIES
+   IMPORTED_IMPLIB_RELEASE "${_IMPORT_PREFIX}/lib/arm64/mathdx.lib"
+-  IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/bin/arm64/mathdx64_0.dll"
++  IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/bin/mathdx64_0.dll"
+   )
+ 
+ list(APPEND _cmake_import_check_targets libmathdx::libmathdx )
+-list(APPEND _cmake_import_check_files_for_libmathdx::libmathdx "${_IMPORT_PREFIX}/lib/arm64/mathdx.lib" "${_IMPORT_PREFIX}/bin/arm64/mathdx64_0.dll" )
++list(APPEND _cmake_import_check_files_for_libmathdx::libmathdx "${_IMPORT_PREFIX}/lib/arm64/mathdx.lib" "${_IMPORT_PREFIX}/bin/mathdx64_0.dll" )
+ 
+ # Import target "libmathdx::libmathdx_static" for configuration "Release"
+ set_property(TARGET libmathdx::libmathdx_static APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+@@ -22,8 +22,6 @@ set_target_properties(libmathdx::libmathdx_static PROPERTIES
+   IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/lib/arm64/mathdx_static.lib"
+   )
+ 
+-list(APPEND _cmake_import_check_targets libmathdx::libmathdx_static )
+-list(APPEND _cmake_import_check_files_for_libmathdx::libmathdx_static "${_IMPORT_PREFIX}/lib/arm64/mathdx_static.lib" )
+ 
+ # Commands beyond this point should not need to know the version.
+ set(CMAKE_IMPORT_FILE_VERSION)

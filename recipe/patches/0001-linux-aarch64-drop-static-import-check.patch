@@ -1,0 +1,13 @@
+diff --git a/lib/cmake/libmathdx/libmathdxTargets-release.cmake b/lib/cmake/libmathdx/libmathdxTargets-release.cmake
+index d5d1bdc..c1d7e97 100644
+--- a/lib/cmake/libmathdx/libmathdxTargets-release.cmake
++++ b/lib/cmake/libmathdx/libmathdxTargets-release.cmake
+@@ -22,8 +22,6 @@ set_target_properties(libmathdx::libmathdx_static PROPERTIES
+   IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/lib/libmathdx_static.a"
+   )
+ 
+-list(APPEND _cmake_import_check_targets libmathdx::libmathdx_static )
+-list(APPEND _cmake_import_check_files_for_libmathdx::libmathdx_static "${_IMPORT_PREFIX}/lib/libmathdx_static.a" )
+ 
+ # Commands beyond this point should not need to know the version.
+ set(CMAKE_IMPORT_FILE_VERSION)
