@@ -1,3 +1,8 @@
+bot:
+  version_updates:
+    nvidia:
+      compute_subdir: libmathdx
+      json_name: libmathdx
 conda_build:
   error_overlinking: true
 conda_forge_output_validation: true
