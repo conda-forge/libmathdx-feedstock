@@ -1,4 +1,5 @@
-{% set version = "0.4.2" %}
+{% set version = "0.5.0.7" %}
+{% set so_version = version.rsplit(".", 1)[0] %}
 {% set soname = version.split(".")[0] %}
 {% set winarch = "arm64" if arm64 else "x64" %}
 
@@ -7,20 +8,20 @@ package:
   version: {{ version }}
 
 source:
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-x86_64-{{ version }}_cuda13.0.tar.gz  # [linux and x86_64]
-    sha256: 0574ad53f09738d5ec37f5a55eae3a2a7332dce0edf03d6d233d2afa403b0601  # [linux and x86_64]
+  - url: https://developer.download.nvidia.com/compute/libmathdx/redist/libmathdx/linux-x86_64/libmathdx-linux-x86_64-{{ version }}-archive.tar.xz  # [linux and x86_64]
+    sha256: 4f85c104aab135ce8e47f1ada7a3625c07f5751a1595b2cf20ec36c069787c94  # [linux and x86_64]
     patches:  # [linux and x86_64]
       - patches/0001-linux-drop-static-import-check.patch  # [linux and x86_64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-aarch64-{{ version }}_cuda13.0.tar.gz  # [linux and aarch64]
-    sha256: 0bf508234eac18f3164898db53a68a2f5a0b5c8c21e2e8ad2aabaa85012cbd35  # [linux and aarch64]
+  - url: https://developer.download.nvidia.com/compute/libmathdx/redist/libmathdx/linux-sbsa/libmathdx-linux-sbsa-{{ version }}-archive.tar.xz  # [linux and aarch64]
+    sha256: ae9f027d8d17c986e689bd177c04eb8d025bd67629687c308174d0c0fd2a977d  # [linux and aarch64]
     patches:  # [linux and aarch64]
       - patches/0001-linux-drop-static-import-check.patch  # [linux and aarch64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-x86_64-{{ version }}_cuda13.0.zip  # [win and x86_64]
-    sha256: 5ad3436e005f456e2e29d177fccbcddb979dcc1a38a232407aaafd2ef4d4ee4b  # [win and x86_64]
+  - url: https://developer.download.nvidia.com/compute/libmathdx/redist/libmathdx/windows-x86_64/libmathdx-windows-x86_64-{{ version }}-archive.zip  # [win and x86_64]
+    sha256: e7356200304f617c999c45152565eca5ba019bd628091edc0e92f89b983315ef  # [win and x86_64]
     patches:  # [win and x86_64]
       - patches/0001-win-x64-flatten-dll-drop-static-import-check.patch  # [win and x86_64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-arm64-{{ version }}_cuda13.2.zip  # [win and arm64]
-    sha256: 4f719d20860eb249c41d51d8419ce6b9b4ebb8b8d1976d403aff88a8d24bc334  # [win and arm64]
+  - url: https://developer.download.nvidia.com/compute/libmathdx/redist/libmathdx/windows-arm64/libmathdx-windows-arm64-{{ version }}-archive.zip  # [win and arm64]
+    sha256: 310842bed47dae0a2f51bd14e27498e30188e869babfcad5d6cbd0e456e1f15a  # [win and arm64]
     patches:  # [win and arm64]
       - patches/0001-win-arm64-flatten-dll-drop-static-import-check.patch  # [win and arm64]
 
@@ -68,14 +69,14 @@ outputs:
     test:
       commands:
         - test -L $PREFIX/lib/libmathdx.so.{{ soname }}  # [linux]
-        - test -f $PREFIX/lib/libmathdx.so.{{ version }}  # [linux]
+        - test -f $PREFIX/lib/libmathdx.so.{{ so_version }}  # [linux]
         - if not exist %PREFIX%\Library\bin\mathdx64_{{ soname }}.dll exit 1  # [win]
     about:
       summary: The libmathdx runtime library.
       description: >-
         This is a runtime package only. Developers should install libmathdx-dev to build with libmathdx.
       license: LicenseRef-MathDx-Software-License-Agreement
-      license_file: LICENSE.txt
+      license_file: LICENSE
 
   - name: libmathdx
     build:
@@ -91,7 +92,7 @@ outputs:
       description: >-
         This is a runtime package only. Developers should install libmathdx-dev to build with libmathdx.
       license: LicenseRef-MathDx-Software-License-Agreement
-      license_file: LICENSE.txt
+      license_file: LICENSE
 
   - name: libmathdx-dev
     build:
@@ -181,12 +182,12 @@ outputs:
       description: >-
         Developers should install this package to link statically with libmathdx.
       license: LicenseRef-MathDx-Software-License-Agreement
-      license_file: LICENSE.txt
+      license_file: LICENSE
 
 about:
   home: https://developer.nvidia.com/mathdx
   license: LicenseRef-MathDx-Software-License-Agreement
-  license_file: LICENSE.txt
+  license_file: LICENSE
   license_url: https://docs.nvidia.com/cuda/cufftdx/license.html
   summary: The development package for libmathdx.
   description: >-
