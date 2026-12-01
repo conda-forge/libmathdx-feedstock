@@ -1,17 +1,28 @@
-{% set version = "0.4.1" %}
+{% set version = "0.4.2" %}
 {% set soname = version.split(".")[0] %}
+{% set winarch = "arm64" if arm64 else "x64" %}
 
 package:
   name: libmathdx-split
   version: {{ version }}
 
 source:
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-Linux-x86_64-{{ version }}-cuda13.0.tar.gz  # [linux and x86_64]
-    sha256: 7ce0b2b58dd34f42d2da631c14d97f633be97287a748cab57b055d611823074d  # [linux and x86_64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-Linux-aarch64-{{ version }}-cuda13.0.tar.gz  # [linux and aarch64]
-    sha256: 2692c36f8020417e136165488ab7c5db943ca4a378f1fb6040d6342e07d38d5c  # [linux and aarch64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-win32-x86_64-{{ version }}-cuda13.0.zip  # [win and x86_64]
-    sha256: 861b1a52f848aceae3a32e91df44ab4bba33ea96953cf818db16254a2076bdd6  # [win and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-x86_64-{{ version }}_cuda13.0.tar.gz  # [linux and x86_64]
+    sha256: 0574ad53f09738d5ec37f5a55eae3a2a7332dce0edf03d6d233d2afa403b0601  # [linux and x86_64]
+    patches:  # [linux and x86_64]
+      - patches/0001-linux-drop-static-import-check.patch  # [linux and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-aarch64-{{ version }}_cuda13.0.tar.gz  # [linux and aarch64]
+    sha256: 0bf508234eac18f3164898db53a68a2f5a0b5c8c21e2e8ad2aabaa85012cbd35  # [linux and aarch64]
+    patches:  # [linux and aarch64]
+      - patches/0001-linux-drop-static-import-check.patch  # [linux and aarch64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-x86_64-{{ version }}_cuda13.0.zip  # [win and x86_64]
+    sha256: 5ad3436e005f456e2e29d177fccbcddb979dcc1a38a232407aaafd2ef4d4ee4b  # [win and x86_64]
+    patches:  # [win and x86_64]
+      - patches/0001-win-x64-flatten-dll-drop-static-import-check.patch  # [win and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-arm64-{{ version }}_cuda13.2.zip  # [win and arm64]
+    sha256: 4f719d20860eb249c41d51d8419ce6b9b4ebb8b8d1976d403aff88a8d24bc334  # [win and arm64]
+    patches:  # [win and arm64]
+      - patches/0001-win-arm64-flatten-dll-drop-static-import-check.patch  # [win and arm64]
 
 build:
   number: 0
@@ -25,7 +36,7 @@ build:
     - mkdir %PREFIX%\include\  # [win]
     - xcopy "%SRC_DIR%\include\*" "%PREFIX%\Library\include\" /E /I /Y  # [win]
     - mkdir %PREFIX%\Library\bin\  # [win]
-    - xcopy "%SRC_DIR%\bin\*.dll" "%PREFIX%\Library\bin\" /E /I /Y  # [win]
+    - xcopy "%SRC_DIR%\bin\{{ winarch }}\*.dll" "%PREFIX%\Library\bin\" /E /I /Y  # [win]
     - mkdir %PREFIX%\Library\lib\  # [win]
     - xcopy "%SRC_DIR%\lib\*" "%PREFIX%\Library\lib\" /E /I /Y  # [win]
 
@@ -101,7 +112,9 @@ outputs:
       - include  # [linux]
       - Library\include\  # [win]
       - lib/libmathdx.so  # [linux]
-      - Library\lib\x64\mathdx.lib  # [win]
+      - lib/cmake  # [linux]
+      - Library\lib\{{ winarch }}\mathdx.lib  # [win]
+      - Library\lib\cmake\  # [win]
     test:
       commands:
         - test -f $PREFIX/include/libcufftdx.h  # [linux]
@@ -116,8 +129,10 @@ outputs:
         - if not exist %PREFIX%\Library\include\libcusolverdx.h exit 1  # [win]
         - if not exist %PREFIX%\Library\include\libmathdx.h exit 1  # [win]
         - if not exist %PREFIX%\Library\include\libcommondx.h exit 1  # [win]
-        - if not exist %PREFIX%\Library\lib\x64\mathdx.lib exit 1  # [win]
-        - if exist %PREFIX%\Library\lib\x64\mathdx_static.lib exit 1  # [win]
+        - if not exist %PREFIX%\Library\lib\{{ winarch }}\mathdx.lib exit 1  # [win]
+        - if exist %PREFIX%\Library\lib\{{ winarch }}\mathdx_static.lib exit 1  # [win]
+        - test -f $PREFIX/lib/cmake/libmathdx/libmathdx-config.cmake  # [linux]
+        - if not exist %PREFIX%\Library\lib\cmake\libmathdx\libmathdx-config.cmake exit 1  # [win]
 
   - name: libmathdx-static
     build:
@@ -137,11 +152,30 @@ outputs:
         - {{ pin_subpackage('libmathdx-dev', exact=True) }}
     files:
       - lib/libmathdx_static.a  # [linux]
-      - Library\lib\x64\mathdx_static.lib  # [win]
+      - Library\lib\{{ winarch }}\mathdx_static.lib  # [win]
     test:
+      requires:
+        - cmake
+        - ninja
+        - {{ compiler('c') }}
+        - {{ compiler('cxx') }}
+        - {{ compiler('cuda') }}
+        - {{ stdlib('c') }}
+        - cuda-nvrtc-dev
+      files:
+        - test-cmake/CMakeLists.txt
+        - test-cmake/main.c
       commands:
         - test -f $PREFIX/lib/libmathdx_static.a  # [linux]
-        - if not exist %PREFIX%\Library\lib\x64\mathdx_static.lib exit 1  # [win]
+        - if not exist %PREFIX%\Library\lib\{{ winarch }}\mathdx_static.lib exit 1  # [win]
+        - cmake -S test-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$PREFIX  # [linux]
+        - cmake --build build  # [linux]
+        - ./build/test_shared  # [linux]
+        - ./build/test_static  # [linux]
+        - cmake -S test-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=%PREFIX%\Library  # [win]
+        - cmake --build build  # [win]
+        - build\test_shared.exe  # [win]
+        - build\test_static.exe  # [win]
     about:
       summary: The libmathdx static library.
       description: >-
