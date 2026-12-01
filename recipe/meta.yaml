@@ -1,17 +1,20 @@
-{% set version = "0.4.1" %}
+{% set version = "0.4.2" %}
 {% set soname = version.split(".")[0] %}
+{% set winarch = "arm64" if arm64 else "x64" %}
 
 package:
   name: libmathdx-split
   version: {{ version }}
 
 source:
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-Linux-x86_64-{{ version }}-cuda13.0.tar.gz  # [linux and x86_64]
-    sha256: 7ce0b2b58dd34f42d2da631c14d97f633be97287a748cab57b055d611823074d  # [linux and x86_64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-Linux-aarch64-{{ version }}-cuda13.0.tar.gz  # [linux and aarch64]
-    sha256: 2692c36f8020417e136165488ab7c5db943ca4a378f1fb6040d6342e07d38d5c  # [linux and aarch64]
-  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-win32-x86_64-{{ version }}-cuda13.0.zip  # [win and x86_64]
-    sha256: 861b1a52f848aceae3a32e91df44ab4bba33ea96953cf818db16254a2076bdd6  # [win and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-x86_64-{{ version }}_cuda13.0.tar.gz  # [linux and x86_64]
+    sha256: 0574ad53f09738d5ec37f5a55eae3a2a7332dce0edf03d6d233d2afa403b0601  # [linux and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-linux-aarch64-{{ version }}_cuda13.0.tar.gz  # [linux and aarch64]
+    sha256: 0bf508234eac18f3164898db53a68a2f5a0b5c8c21e2e8ad2aabaa85012cbd35  # [linux and aarch64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-x86_64-{{ version }}_cuda13.0.zip  # [win and x86_64]
+    sha256: 5ad3436e005f456e2e29d177fccbcddb979dcc1a38a232407aaafd2ef4d4ee4b  # [win and x86_64]
+  - url: https://developer.nvidia.com/downloads/compute/cublasdx/redist/cublasdx/cuda13/libmathdx-windows-arm64-{{ version }}_cuda13.2.zip  # [win and arm64]
+    sha256: 4f719d20860eb249c41d51d8419ce6b9b4ebb8b8d1976d403aff88a8d24bc334  # [win and arm64]
 
 build:
   number: 0
@@ -101,7 +104,7 @@ outputs:
       - include  # [linux]
       - Library\include\  # [win]
       - lib/libmathdx.so  # [linux]
-      - Library\lib\x64\mathdx.lib  # [win]
+      - Library\lib\{{ winarch }}\mathdx.lib  # [win]
     test:
       commands:
         - test -f $PREFIX/include/libcufftdx.h  # [linux]
@@ -116,8 +119,8 @@ outputs:
         - if not exist %PREFIX%\Library\include\libcusolverdx.h exit 1  # [win]
         - if not exist %PREFIX%\Library\include\libmathdx.h exit 1  # [win]
         - if not exist %PREFIX%\Library\include\libcommondx.h exit 1  # [win]
-        - if not exist %PREFIX%\Library\lib\x64\mathdx.lib exit 1  # [win]
-        - if exist %PREFIX%\Library\lib\x64\mathdx_static.lib exit 1  # [win]
+        - if not exist %PREFIX%\Library\lib\{{ winarch }}\mathdx.lib exit 1  # [win]
+        - if exist %PREFIX%\Library\lib\{{ winarch }}\mathdx_static.lib exit 1  # [win]
 
   - name: libmathdx-static
     build:
@@ -137,11 +140,11 @@ outputs:
         - {{ pin_subpackage('libmathdx-dev', exact=True) }}
     files:
       - lib/libmathdx_static.a  # [linux]
-      - Library\lib\x64\mathdx_static.lib  # [win]
+      - Library\lib\{{ winarch }}\mathdx_static.lib  # [win]
     test:
       commands:
         - test -f $PREFIX/lib/libmathdx_static.a  # [linux]
-        - if not exist %PREFIX%\Library\lib\x64\mathdx_static.lib exit 1  # [win]
+        - if not exist %PREFIX%\Library\lib\{{ winarch }}\mathdx_static.lib exit 1  # [win]
     about:
       summary: The libmathdx static library.
       description: >-
